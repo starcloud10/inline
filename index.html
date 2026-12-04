@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Line Check NYC</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* Line Check NYC prototype. 393x852 phone canvas, scaled to fit. Tokens from the InDesign screens. */
+:root{--navy:#293460;--red:#F96848;--red-s:#FB9A82;--red-h:#FDD3C6;--pink:#F782D8;--pink-s:#F9B3E6;--pink-h:#FBDDF3;--yel:#FFB866;--yel-h:#FFE0B8;--cloud:#F5F6F8;--block:#ECEEF2;--line:#DADDE4;--park:#D9EBD8;--grey:#8A8FA0;--page:#E4E6EC;
+--sans:'Inter','Helvetica Neue',Helvetica,Arial,sans-serif;--mono:'DM Mono',Menlo,Consolas,monospace}
+@media (prefers-color-scheme:dark){:root{--page:#12162A}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--page);overflow:hidden}
+body{font-family:var(--sans);color:var(--navy);-webkit-font-smoothing:antialiased}
+button,input,textarea{font:inherit;color:inherit;border:0;background:none}
+button{cursor:pointer}
+.mono{font-family:var(--mono);text-transform:uppercase;letter-spacing:.04em}
+#stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#phone{position:relative;width:393px;height:852px;flex:none;background:#fff;overflow:hidden;border-radius:44px;box-shadow:0 30px 80px rgba(20,26,60,.28);transform-origin:center}
+.screen{position:absolute;inset:0 0 82px 0;display:none;overflow:hidden}
+.screen.on{display:block}
+.scroll{position:absolute;inset:0;overflow-y:auto;padding:54px 16px 24px;scrollbar-width:none}
+.scroll::-webkit-scrollbar{display:none}
+.cta{display:block;width:361px;height:50px;border-radius:25px;background:var(--navy);color:#fff;font-weight:700;font-size:15px}
+.cta:active{opacity:.85}
+h1{font-size:28px;font-weight:800;letter-spacing:-.02em;line-height:32px}
+h2{font-size:18px;font-weight:700;line-height:22px}
+.cap{font-size:11px;color:var(--grey)}
+</style>
+</head>
+<body>
+<div id="stage"><div id="phone">
+
+<!-- STATUS BAR -->
+<style>
+#status{position:absolute;top:0;left:0;right:0;height:54px;z-index:20;pointer-events:none;color:var(--navy)}
+#status .t{position:absolute;left:50px;top:17px;font-weight:700;font-size:17px}
+#status .isl{position:absolute;left:136px;top:11px;width:120px;height:35px;border-radius:18px;background:#000}
+#status svg{position:absolute;right:28px;top:18px}
+#phone.dark #status{color:#fff}
+</style>
+<div id="status"><span class="t">9:41</span><span class="isl"></span>
+<svg width="72" height="16" viewBox="0 0 72 16" fill="currentColor"><rect x="0" y="9" width="3" height="5" rx="1"/><rect x="5" y="7" width="3" height="7" rx="1"/><rect x="10" y="4" width="3" height="10" rx="1"/><rect x="15" y="1" width="3" height="13" rx="1"/><path d="M22 3.5h16l-2 2.6H24zM25.5 7.6h9l-2 2.6h-5z"/><circle cx="30" cy="12.6" r="1.6"/><rect x="45" y="2" width="24" height="12" rx="4" fill="none" stroke="currentColor" stroke-opacity=".5"/><rect x="47" y="4" width="20" height="8" rx="2.5"/><rect x="70" y="6" width="2" height="4" rx="1" fill-opacity=".5"/></svg></div>
+
+<!-- 1 MAP -->
+<style>
+#s-map{background:var(--block)}
+#mapsvg{position:absolute;left:0;top:0}
+#search{position:absolute;left:16px;top:52px;width:361px;height:46px;border-radius:23px;background:#fff;border:1px solid var(--line);padding:0 22px;font-size:13px;z-index:3;outline:none}
+#search::placeholder{color:var(--grey)}
+#hood{position:absolute;left:16px;top:103px;font-size:10px;z-index:3}
+#legend{position:absolute;right:13px;top:128px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:5px 12px 7px 8px;font-size:10px;line-height:10px;z-index:3}
+#legend b{font-weight:400;display:block;margin-bottom:5px}
+#legend i{display:inline-block;width:7px;height:7px;border-radius:50%;margin:0 5px 0 2px}
+#legend span{display:block;color:var(--grey)}
+.pin{position:absolute;z-index:2;transform:translate(-50%,-50%);border-radius:50%;transition:width .5s,height .5s,opacity .2s,background .5s}
+.pin::after{content:"";position:absolute;left:50%;top:50%;width:9px;height:9px;margin:-6.5px;border-radius:50%;background:var(--c);border:2px solid #fff}
+.pin.dim,.plabel.dim{opacity:.25}
+.plabel{position:absolute;z-index:2;transform:translateX(-50%);white-space:nowrap;background:#fff;border:1px solid var(--line);border-radius:12px;padding:0 11px;height:22px;line-height:21px;font-size:10px;transition:top .5s,opacity .2s}
+#sheet{position:absolute;left:0;right:0;bottom:0;height:131px;background:#fff;border-radius:22px 22px 0 0;padding:26px 20px 0;z-index:4;box-shadow:0 -2px 14px rgba(41,52,96,.06)}
+#sheet::before{content:"";position:absolute;left:179px;top:9px;width:35px;height:4px;border-radius:2px;background:var(--line)}
+#sheet h2{margin-bottom:6px}
+.row{display:flex;justify-content:space-between;align-items:center;width:100%;height:24px;font-size:13px;text-align:left}
+.row b{font-family:var(--mono);font-weight:500;font-size:16px;letter-spacing:.02em}
+</style>
+<section class="screen on" id="s-map">
+<svg id="mapsvg" width="393" height="660" viewBox="0 0 393 660">
+<g fill="#fff" stroke="#DADDE4" stroke-width=".6"><rect x="-2" y="258" width="397" height="11"/><rect x="-2" y="329" width="397" height="11"/><rect x="-2" y="554" width="397" height="11"/><rect x="-2" y="624" width="397" height="11"/><rect x="65" y="100" width="11" height="562"/><rect x="145" y="100" width="11" height="562"/><rect x="310" y="100" width="11" height="562"/></g>
+<g fill="#FFE8D0"><rect x="0" y="181" width="393" height="18"/><rect x="0" y="470" width="393" height="18"/><rect x="226" y="100" width="18" height="242"/><rect x="226" y="472" width="18" height="190"/></g>
+<rect x="158" y="342" width="149" height="130" rx="6" fill="#D9EBD8"/>
+<g font-family="DM Mono,Menlo,monospace" font-size="9.5" fill="#8A8FA0" letter-spacing=".5"><text x="8" y="193">DEKALB AVE</text><text x="298" y="268">WILLOUGHBY AVE</text><text x="183" y="410">FORT GREENE PARK</text><text x="8" y="483">LAFAYETTE AVE</text><text x="8" y="633">GATES AVE</text><text transform="translate(238 602) rotate(-90)">VANDERBILT AVE</text></g>
+</svg>
+<input id="search" type="search" placeholder="Search a spot or neighborhood" autocomplete="off">
+<div id="hood" class="mono">Clinton Hill · Fort Greene</div>
+<div id="legend" class="mono"><b>Size = wait</b><span><i style="background:var(--yel)"></i>Chill</span><span><i style="background:var(--pink)"></i>Busy</span><span><i style="background:var(--red-s)"></i>Packed</span></div>
+<div id="pins"></div>
+<div id="sheet"><h2>Longest lines right now</h2><div id="longest"></div></div>
+</section>
+
+<!-- 2 VENUE -->
+<style>
+.back{font-size:10px;padding:2px 0 14px;display:block}
+#photo{height:170px;border-radius:18px;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;font-size:10px;margin-bottom:22px}
+#v-sub{font-size:11px;color:var(--grey);margin-top:6px}
+#v-wait{display:flex;align-items:center;gap:22px;margin:14px 0 18px}
+#v-num{font-size:68px;font-weight:800;letter-spacing:-.03em;line-height:70px;min-width:86px}
+#v-wait .m{font-size:10px;line-height:20px;flex:1}
+#v-wait .m span{color:var(--grey);display:block}
+#v-pill{height:26px;line-height:26px;padding:0 22px;border-radius:13px;font-size:10px;background:var(--red-s)}
+#v-stats{display:flex;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:10px 0 13px}
+#v-stats div{flex:1;font-family:var(--mono);font-weight:500;font-size:16px}
+#v-stats span{display:block;font-size:10px;font-weight:400;color:var(--grey);margin-top:5px}
+#v-bh{display:flex;justify-content:space-between;font-size:10px;margin:13px 0 8px}
+#v-bars{display:flex;align-items:flex-end;gap:9.4px;height:56px}
+#v-bars i{flex:1;border-radius:4px}
+#v-ax{display:flex;font-size:9.5px;color:var(--grey);margin:5px 0 16px}
+#v-ax span{width:25%}
+.quote{background:var(--cloud);border-radius:14px;padding:9px 12px 11px;font-size:13px;line-height:18px;margin-top:6px}
+.quote span{display:block;font-size:9.5px;color:var(--grey);margin-top:4px}
+#s-venue .scroll{padding-bottom:86px}
+.dock{position:absolute;left:16px;bottom:24px;z-index:3;box-shadow:0 0 0 14px #fff,0 -26px 20px 6px rgba(255,255,255,.9)}
+</style>
+<section class="screen" id="s-venue">
+<div class="scroll">
+<button class="back mono" data-go="map">‹&nbsp;&nbsp; Map</button>
+<div id="photo" class="mono">Venue photo</div>
+<h1 id="v-name"></h1><div id="v-sub"></div>
+<div id="v-wait"><div id="v-num"></div><div class="m mono">Min wait<span id="v-upd"></span></div><div id="v-pill" class="mono"></div></div>
+<div id="v-stats"><div><b id="v-inline"></b><span class="mono">In line</span></div><div><b id="v-reports"></b><span class="mono">Reports today</span></div><div>4<span class="mono">Checkpoints</span></div></div>
+<div id="v-bh" class="mono"><span>Usually busy</span><span>Now: 9P</span></div>
+<div id="v-bars"></div>
+<div id="v-ax" class="mono"><span>12P</span><span>3P</span><span>6P</span><span>9P</span></div>
+<h2>From the line</h2><div id="v-notes"></div>
+</div>
+<button class="cta dock" id="inline">I’m in line</button>
+</section>
+
+<!-- 3 SCAN -->
+<style>
+#s-scan{background:var(--navy);color:#fff;text-align:center}
+#s-scan>h2{position:absolute;top:60px;left:0;right:0}
+#s-scan .sub{position:absolute;top:90px;left:0;right:0;font-size:10px}
+#frame{position:absolute;left:74px;top:148px;width:245px;height:245px}
+#frame i{position:absolute;width:36px;height:36px;border:4px solid #fff}
+#frame i:nth-child(1){left:0;top:0;border-right:0;border-bottom:0}#frame i:nth-child(2){right:0;top:0;border-left:0;border-bottom:0}
+#frame i:nth-child(3){left:0;bottom:0;border-right:0;border-top:0}#frame i:nth-child(4){right:0;bottom:0;border-left:0;border-top:0}
+#marker{position:absolute;left:118px;top:192px;width:156px;height:156px;border-radius:50%;border:20px solid #fff;color:#fff;font-size:10px;line-height:16px;transition:transform .25s}
+#marker b{display:block;font-size:16px;font-weight:500;margin-bottom:12px}
+#marker.hit{animation:hit .7s}
+@keyframes hit{30%{transform:scale(.9)}60%{transform:scale(1.06)}}
+#tap{position:absolute;top:416px;left:0;right:0;font-size:9.5px;opacity:.65}
+#scard{position:absolute;left:16px;right:16px;bottom:14px;background:#fff;color:var(--navy);border-radius:24px;padding:16px 20px 16px;text-align:left}
+#sc-k{font-size:10px}
+#sc-prog{display:flex;gap:8px;margin:13px 0 18px}
+#sc-prog i{flex:1;height:5px;border-radius:3px;background:var(--block)}#sc-prog i.f{background:var(--red-s)}
+#sc-q{font-size:13px;line-height:18px;margin-top:6px;min-height:54px}
+#sc-n{font-size:9.5px;color:var(--grey);margin:6px 0 14px}
+#scard .cta{width:100%;height:44px}
+#sc-read{display:block;width:100%;font-size:13px;color:var(--grey);padding:12px 0 2px}
+</style>
+<section class="screen" id="s-scan">
+<h2>Scan the marker on the ground</h2><div class="sub mono">Every line has 4 checkpoints</div>
+<div id="frame"><i></i><i></i><i></i><i></i></div>
+<button id="marker" class="mono" aria-label="Scan next marker"><b id="mk-n"></b><span id="mk-t"></span><br>Line Check NYC</button>
+<div id="tap" class="mono">Demo: tap the marker to scan the next one</div>
+<div id="scard"><div id="sc-k" class="mono"></div><div id="sc-prog"><i></i><i></i><i></i><i></i></div>
+<h2 id="sc-h"></h2><p id="sc-q"></p><div id="sc-n" class="mono"></div>
+<button class="cta" id="sc-cta"></button><button id="sc-read">Read notes from this spot</button></div>
+</section>
+
+<!-- 4 REPORT -->
+<style>
+#r-k{font-size:10px;margin:14px 0 12px}
+#r-big{background:var(--cloud);border-radius:24px;height:144px;margin:44px 0 20px;text-align:center;padding-top:14px}
+#r-num{font-family:var(--mono);font-weight:500;font-size:68px;line-height:76px;letter-spacing:-.02em}
+#r-big span{font-size:10px;display:block;margin-top:14px}
+#chips{display:flex;gap:8px;margin-bottom:28px}
+#chips button{flex:1;height:44px;border-radius:22px;border:1px solid var(--line);font-family:var(--mono);font-weight:500;font-size:16px}
+#chips button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+#r-box{position:relative;margin-top:8px}
+#r-text{width:100%;height:120px;border:1px solid var(--line);border-radius:18px;padding:14px 16px 30px;font-size:13px;line-height:18px;resize:none;outline:none;display:block}
+#r-text:focus{border-color:var(--navy)}
+#r-count{position:absolute;right:16px;bottom:12px;font-size:9.5px;color:var(--grey)}
+#r-info{background:var(--cloud);border-radius:12px;height:40px;line-height:40px;padding:0 16px;font-size:11px;color:var(--grey);margin-top:16px}
+#s-report .scroll{padding-bottom:86px}
+</style>
+<section class="screen" id="s-report">
+<div class="scroll">
+<button class="back mono" id="r-close">×&nbsp;&nbsp; Close</button>
+<div id="r-k" class="mono"></div><h1 id="r-h"></h1>
+<div id="r-big"><div id="r-num">30</div><span class="mono">Minutes</span></div>
+<div id="chips"><button data-m="10">10</button><button data-m="20">20</button><button data-m="30" class="on">30</button><button data-m="45">45</button><button data-m="60">60+</button></div>
+<h2>Leave something for the next person</h2>
+<div id="r-box"><textarea id="r-text" maxlength="140" placeholder="What should the next person in line know?"></textarea><span id="r-count" class="mono">0 / 140</span></div>
+<div id="r-info">Visible in the Line Feed for 24 hours</div>
+</div>
+<button class="cta dock" id="post">Post to the line</button>
+</section>
+
+<!-- 5 LINE FEED -->
+<style>
+#s-feed{background:var(--cloud)}
+#s-feed .k{font-size:10px;color:var(--grey);margin:6px 0 14px}
+#filters{display:flex;gap:6px;overflow-x:auto;margin:0 -16px 16px;padding:0 16px;scrollbar-width:none}
+#filters::-webkit-scrollbar{display:none}
+#filters button{flex:none;height:30px;padding:0 19px;border-radius:15px;border:1px solid var(--line);background:#fff;font-size:11px}
+#filters button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.note{background:#fff;border-radius:18px;padding:14px 16px 13px;margin-bottom:12px}
+.note.new{animation:drop .5s}
+@keyframes drop{from{opacity:0;transform:translateY(-14px)}}
+.note .h{font-size:10px;display:flex;align-items:center;gap:8px}
+.note .h i{width:9px;height:9px;border-radius:50%}
+.note p{font-size:13px;line-height:18px;margin:11px 0 0;min-height:54px;word-wrap:break-word}
+.note .f{display:flex;justify-content:space-between;font-size:9.5px;color:var(--grey);margin-bottom:7px}
+.note .bar{height:3px;border-radius:2px;background:var(--block)}.note .bar i{display:block;height:3px;border-radius:2px;background:var(--navy)}
+.empty{font-size:13px;color:var(--grey);padding:30px 0;text-align:center}
+</style>
+<section class="screen" id="s-feed"><div class="scroll">
+<h1 style="margin-top:6px">Line Feed</h1><div class="k mono">Notes disappear after 24 hours</div>
+<div id="filters"></div><div id="notes"></div>
+</div></section>
+
+<!-- 6 PROFILE -->
+<style>
+#me{display:flex;align-items:center;gap:14px;margin:10px 4px 20px}
+#me .av{width:64px;height:64px;border-radius:50%;background:var(--pink-s);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px}
+#me .cap{font-size:10px;margin-top:5px}
+#pstats{display:flex;background:var(--cloud);border-radius:20px;padding:16px 16px 24px;margin-bottom:22px}
+#pstats div{flex:1;font-family:var(--mono);font-weight:500;font-size:16px}
+#pstats span{display:block;font-size:10px;font-weight:400;color:var(--grey);margin-top:12px}
+#pmap{display:block;border-radius:22px;margin:8px 0 24px}
+.rl{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding:10px 4px 11px;font-size:13px}
+.rl span{display:block;font-size:10px;color:var(--grey);margin-top:4px}
+.rl b{font-family:var(--mono);font-weight:500;font-size:16px}
+</style>
+<section class="screen" id="s-profile"><div class="scroll">
+<div id="me"><div class="av">J</div><div><h2>@jason.k</h2><div class="cap mono">Brooklyn · Joined Nov 2026</div></div></div>
+<div id="pstats"><div><b id="p-time"></b><span class="mono">Time in line</span></div><div><b id="p-lines"></b><span class="mono">Lines</span></div><div><b id="p-notes"></b><span class="mono">Notes left</span></div></div>
+<h2 style="margin-left:4px">My Waiting Map</h2><div class="cap mono" style="margin-left:4px;font-size:10px">Every line you stood in</div>
+<svg id="pmap" width="361" height="224" viewBox="0 0 361 224"><rect width="361" height="224" fill="#ECEEF2"/>
+<g fill="#fff" stroke="#DADDE4" stroke-width=".6"><rect x="-2" y="38" width="365" height="7"/><rect x="-2" y="122" width="365" height="7"/><rect x="-2" y="164" width="365" height="7"/><rect x="57" y="-2" width="7" height="228"/><rect x="114" y="-2" width="7" height="228"/><rect x="228" y="-2" width="7" height="228"/><rect x="285" y="-2" width="7" height="228"/></g>
+<g fill="#FFE8D0"><rect y="79" width="361" height="10"/><rect x="170" width="10" height="224"/></g>
+<g><circle cx="74" cy="54" r="16" fill="#FDD3C6"/><circle cx="74" cy="54" r="4" fill="#FB9A82" stroke="#fff" stroke-width="1.5"/><circle cx="284" cy="104" r="22" fill="#FDD3C6"/><circle cx="284" cy="104" r="4" fill="#FB9A82" stroke="#fff" stroke-width="1.5"/><circle cx="194" cy="34" r="9" fill="#FFE0B8"/><circle cx="194" cy="34" r="4" fill="#FFB866" stroke="#fff" stroke-width="1.5"/><circle cx="314" cy="184" r="8" fill="#FFE0B8"/><circle cx="314" cy="184" r="4" fill="#FFB866" stroke="#fff" stroke-width="1.5"/><circle cx="134" cy="164" r="12" fill="#FBDDF3"/><circle cx="134" cy="164" r="4" fill="#F9B3E6" stroke="#fff" stroke-width="1.5"/><circle cx="44" cy="174" r="10" fill="#FBDDF3"/><circle cx="44" cy="174" r="4" fill="#F9B3E6" stroke="#fff" stroke-width="1.5"/></g></svg>
+<h2 style="margin:0 4px 4px">Recent lines</h2><div id="recent"></div>
+<div class="cap" style="margin:18px 4px 0">Prototype. All venues, waits and notes are sample data.</div>
+</div></section>
+
+<!-- NAV + TOAST -->
+<style>
+#nav{position:absolute;left:0;right:0;bottom:0;height:82px;background:#fff;border-top:1px solid var(--line);display:flex;padding:0 12px;z-index:10}
+#nav button{flex:1;padding-top:14px;height:66px;font-size:9.5px;font-weight:700;letter-spacing:.04em;color:var(--grey)}
+#nav i{display:block;width:23px;height:23px;margin:0 auto 9px;border-radius:50%;border:1.5px solid var(--grey)}
+#nav .on{color:var(--navy)}#nav .on i{background:var(--navy);border-color:var(--navy);transform:scale(1.13)}
+#toast{position:absolute;left:50%;bottom:98px;opacity:0;transform:translate(-50%,20px);background:var(--navy);color:#fff;font-size:12px;font-weight:600;padding:10px 18px;border-radius:20px;z-index:30;transition:transform .35s,opacity .35s;pointer-events:none;white-space:nowrap;box-shadow:0 6px 20px rgba(41,52,96,.3)}
+#toast.on{transform:translate(-50%,0);opacity:1}
+</style>
+<nav id="nav"><button data-tab="scan"><i></i>SCAN</button><button data-tab="map" class="on"><i></i>MAP</button><button data-tab="feed"><i></i>LINE FEED</button><button data-tab="profile"><i></i>PROFILE</button></nav>
+<div id="toast"></div>
+</div></div>
+
+<script>
+(function(){
+var $=function(id){return document.getElementById(id)};
+function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+
+/* ---------- sample data ---------- */
+var V={
+ corner:{name:'Corner Slice',sub:'Pizza · DeKalb Ave · Clinton Hill',x:110,y:250,dx:0,wait:45,reports:12,upd:3,bars:[.12,.24,.4,.56,.48,.32,.44,.74,.97,.84,.56,.28]},
+ bagel:{name:'Bagel Club',sub:'Bagels · Willoughby Ave · Fort Greene',x:290,y:214,dx:0,wait:20,reports:7,upd:8,bars:[.9,.7,.5,.34,.24,.2,.16,.14,.12,.1,.08,.06]},
+ owl:{name:'Night Owl',sub:'Bar · Lafayette Ave · Clinton Hill',x:330,y:520,dx:-14,wait:65,reports:18,upd:1,bars:[.04,.04,.06,.08,.1,.18,.3,.5,.72,.9,1,.95]},
+ mint:{name:'Mint Cafe',sub:'Cafe · Gates Ave · Clinton Hill',x:60,y:559,dx:17,wait:10,reports:4,upd:14,bars:[.6,.7,.55,.5,.4,.3,.22,.2,.14,.1,.08,.05]},
+ pho:{name:'Pho 88',sub:'Vietnamese · Vanderbilt Ave · Clinton Hill',x:200,y:584,dx:0,wait:30,reports:9,upd:5,bars:[.5,.62,.3,.2,.22,.4,.66,.8,.6,.4,.24,.12]}
+};
+var NOTES=[
+ {v:'owl',cp:3,text:'Bouncer said the back room opens at 11. Worth staying.',waited:55,left:22},
+ {v:'corner',cp:2,text:'The couple ahead of me is on their 4th date here. Ask them for recs.',waited:40,left:14},
+ {v:'bagel',cp:1,text:'Line is mostly people waiting for their friends. Moves faster than it looks.',waited:15,left:8},
+ {v:'pho',cp:4,text:'Bring cash, card machine is down tonight.',waited:30,left:4},
+ {v:'corner',cp:4,text:'Line moves fast after the first corner. Worth it.',waited:40,left:22}
+];
+var CP=[null,
+ {h:'You’re in',q:'Look ahead: how many people can you count? Tell the feed what this line looks like right now.'},
+ {h:'You’re halfway',q:'Ask the person behind you: what are you ordering, and is this your first time here?'},
+ {h:'Almost there',q:'Ask the person in front of you: what would you skip on the menu?'},
+ {h:'You made it',q:'You’re at the door. Tell the next person how long it really took.'}];
+var ME={min:860,lines:23,notes:31,recent:[{n:'Corner Slice',w:'Tonight',m:40},{n:'Night Owl',w:'Last Fri',m:55},{n:'Bagel Club',w:'Sun',m:15}]};
+var S={venue:'corner',line:{v:'corner',cp:2},filter:'all',mins:30,back:'map',query:''};
+
+function status(w){return w<=15?{t:'Chill',c:'var(--yel)',h:'var(--yel-h)'}:w<=30?{t:'Busy',c:'var(--pink-s)',h:'var(--pink-h)'}:{t:'Packed',c:'var(--red-s)',h:'var(--red-h)'}}
+function barColor(b){return b>.7?'var(--red-s)':b>.52?'var(--pink-s)':b>.36?'var(--yel)':'var(--yel-h)'}
+
+/* ---------- navigation ---------- */
+var TAB={map:'map',venue:'map',scan:'scan',report:'scan',feed:'feed',profile:'profile'};
+function go(name){
+ document.querySelectorAll('.screen').forEach(function(s){s.classList.toggle('on',s.id==='s-'+name)});
+ document.querySelectorAll('#nav button').forEach(function(b){b.classList.toggle('on',b.dataset.tab===TAB[name])});
+ $('phone').classList.toggle('dark',name==='scan');
+ ({map:renderMap,venue:renderVenue,scan:renderScan,report:renderReport,feed:renderFeed,profile:renderProfile})[name]();
+ var sc=$('s-'+name).querySelector('.scroll');if(sc)sc.scrollTop=0;
+}
+document.querySelectorAll('#nav button').forEach(function(b){b.onclick=function(){if(b.dataset.tab==='feed')S.filter='all';go(b.dataset.tab)}});
+document.querySelectorAll('[data-go]').forEach(function(b){b.onclick=function(){go(b.dataset.go)}});
+function toast(t){var e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(function(){e.classList.remove('on')},2400)}
+
+/* ---------- map ---------- */
+function openVenue(k){S.venue=k;go('venue')}
+function renderMap(){
+ var box=$('pins');box.textContent='';var q=S.query.toLowerCase();
+ Object.keys(V).forEach(function(k){var v=V[k],st=status(v.wait),r=10+v.wait*.45;
+  var hit=!q||(v.name+' '+v.sub).toLowerCase().indexOf(q)>-1;
+  var p=el('button','pin'+(hit?'':' dim'));p.style.cssText='left:'+v.x+'px;top:'+v.y+'px;width:'+r*2+'px;height:'+r*2+'px;background:'+st.h+';--c:'+st.c;
+  p.setAttribute('aria-label',v.name);p.onclick=function(){openVenue(k)};
+  var l=el('button','plabel mono'+(hit?'':' dim'),v.name+' · '+v.wait+' min');l.style.cssText='left:'+(v.x+v.dx)+'px;top:'+(v.y+r+5)+'px';l.onclick=p.onclick;
+  box.appendChild(p);box.appendChild(l)});
+ var list=$('longest');list.textContent='';
+ Object.keys(V).filter(function(k){return !q||(V[k].name+' '+V[k].sub).toLowerCase().indexOf(q)>-1})
+  .sort(function(a,b){return V[b].wait-V[a].wait}).slice(0,3).forEach(function(k){
+  var r=el('button','row');r.appendChild(el('span',null,V[k].name));r.appendChild(el('b','mono',V[k].wait+' min'));r.onclick=function(){openVenue(k)};list.appendChild(r)});
+ if(!list.children.length)list.appendChild(el('div','cap','No spots match. Try another name.'));
+}
+$('search').addEventListener('input',function(e){S.query=e.target.value.trim();renderMap()});
+
+/* ---------- venue ---------- */
+function renderVenue(){var v=V[S.venue],st=status(v.wait);
+ $('v-name').textContent=v.name;$('v-sub').textContent=v.sub;$('v-num').textContent=v.wait;
+ $('v-upd').textContent=v.upd===0?'Updated just now':'Updated '+v.upd+' min ago';
+ $('v-pill').textContent=st.t;$('v-pill').style.background=st.c;
+ $('v-inline').textContent='~'+Math.round(v.wait*.85);$('v-reports').textContent=v.reports;
+ var bars=$('v-bars');bars.textContent='';v.bars.forEach(function(b){var i=el('i');i.style.height=Math.max(8,b*100)+'%';i.style.background=barColor(b);bars.appendChild(i)});
+ var box=$('v-notes');box.textContent='';
+ var mine=NOTES.filter(function(n){return n.v===S.venue}).slice(0,3);
+ mine.forEach(function(n){var d=el('div','quote','“'+n.text+'”');d.appendChild(el('span','mono','Waited '+n.waited+' min · '+(n.left>=24?'just now':(24-n.left)+'h ago')));box.appendChild(d)});
+ if(!mine.length)box.appendChild(el('div','quote','No notes yet. Be the first one in this line to leave one.'));
+}
+$('inline').onclick=function(){S.line={v:S.venue,cp:1};go('scan');toast('You’re in line at '+V[S.venue].name)};
+
+/* ---------- scan ---------- */
+function renderScan(){var L=S.line,v=V[L.v],c=CP[L.cp];
+ var togo=Math.max(5,Math.round(v.wait*(4-L.cp)/4/5)*5);
+ $('mk-n').textContent='0'+L.cp;$('mk-t').textContent=L.cp===4?'You made it':'~'+togo+' min to go';
+ $('sc-k').textContent=v.name+' · Checkpoint '+L.cp+' of 4';
+ document.querySelectorAll('#sc-prog i').forEach(function(i,n){i.classList.toggle('f',n<L.cp)});
+ $('sc-h').textContent=c.h;$('sc-q').textContent=c.q;
+ var n=NOTES.filter(function(x){return x.v===L.v&&x.cp===L.cp}).length;
+ $('sc-n').textContent=n+(n===1?' note':' notes')+' left at this spot today';
+ $('sc-cta').textContent=L.cp===4?'Report your wait':'Leave a note here';
+ $('tap').textContent=L.cp===4?'Last checkpoint. Tap to start the line over':'Demo: tap the marker to scan the next one';
+}
+$('marker').onclick=function(){var m=$('marker');m.classList.remove('hit');void m.offsetWidth;m.classList.add('hit');
+ S.line.cp=S.line.cp===4?1:S.line.cp+1;renderScan()};
+$('sc-cta').onclick=function(){S.back='scan';go('report')};
+$('sc-read').onclick=function(){S.filter=S.line.v;go('feed')};
+
+/* ---------- report ---------- */
+function renderReport(){var L=S.line;
+ $('r-k').textContent=V[L.v].name+' · Checkpoint '+L.cp+' of 4';
+ $('r-h').textContent=L.cp===4?'How long did you wait?':'How long so far?';
+ setMins(S.mins);count();
+}
+function setMins(m){S.mins=m;$('r-num').textContent=m===60?'60+':m;document.querySelectorAll('#chips button').forEach(function(b){b.classList.toggle('on',+b.dataset.m===m)})}
+function count(){$('r-count').textContent=$('r-text').value.length+' / 140'}
+document.querySelectorAll('#chips button').forEach(function(b){b.onclick=function(){setMins(+b.dataset.m)}});
+$('r-text').addEventListener('input',count);
+$('r-close').onclick=function(){go(S.back)};
+$('post').onclick=function(){var L=S.line,v=V[L.v],txt=$('r-text').value.trim();
+ /* the person in line becomes the data: their report moves the venue's wait */
+ if(L.cp===4)v.wait=Math.max(5,Math.round((v.wait*2+S.mins)/3/5)*5);
+ v.reports++;v.upd=0;
+ if(txt){NOTES.unshift({v:L.v,cp:L.cp,text:txt,waited:S.mins,left:24,fresh:true});ME.notes++}
+ if(L.cp===4){ME.min+=S.mins;ME.lines++;ME.recent.unshift({n:v.name,w:'Just now',m:S.mins})}
+ $('r-text').value='';S.filter='all';go('feed');
+ toast(txt?'Posted. Visible for 24 hours':'Wait time reported. Thanks');
+};
+
+/* ---------- feed ---------- */
+function renderFeed(){var f=$('filters');f.textContent='';
+ var keys=['all'].concat(Object.keys(V).filter(function(k){return NOTES.some(function(n){return n.v===k})||k===S.filter}));
+ keys.forEach(function(k){var b=el('button',S.filter===k?'on':'',k==='all'?'All':V[k].name);b.onclick=function(){S.filter=k;renderFeed()};f.appendChild(b)});
+ var box=$('notes');box.textContent='';
+ var list=NOTES.filter(function(n){return S.filter==='all'||n.v===S.filter});
+ list.forEach(function(n){var c=el('div','note'+(n.fresh?' new':''));n.fresh=false;
+  var h=el('div','h mono');var dot=el('i');dot.style.background=status(V[n.v].wait).c;h.appendChild(dot);h.appendChild(el('span',null,V[n.v].name+' · Checkpoint '+n.cp));
+  var ft=el('div','f mono');ft.appendChild(el('span',null,'Waited '+(n.waited===60?'60+':n.waited)+' min'));ft.appendChild(el('span',null,n.left+'h left'));
+  var bar=el('div','bar');var fill=el('i');fill.style.width=(n.left/24*100)+'%';bar.appendChild(fill);
+  c.appendChild(h);c.appendChild(el('p',null,n.text));c.appendChild(ft);c.appendChild(bar);box.appendChild(c)});
+ if(!list.length)box.appendChild(el('div','empty','No notes from this line yet.'));
+}
+
+/* ---------- profile ---------- */
+function renderProfile(){
+ $('p-time').textContent=Math.floor(ME.min/60)+'H '+(ME.min%60)+'M';$('p-lines').textContent=ME.lines;$('p-notes').textContent=ME.notes;
+ var box=$('recent');box.textContent='';
+ ME.recent.slice(0,4).forEach(function(r){var d=el('div','rl');var l=el('div',null,r.n);l.appendChild(el('span','mono',r.w));d.appendChild(l);d.appendChild(el('b','mono',(r.m===60?'60+':r.m)+' min'));box.appendChild(d)});
+}
+
+/* ---------- fit phone to window ---------- */
+function fit(){var w=innerWidth,h=innerHeight,p=$('phone'),small=w<520;
+ var s=Math.min(w/393,h/852)*(small?1:.94);
+ p.style.transform='scale('+s+')';p.style.borderRadius=small?'0':'44px';}
+addEventListener('resize',fit);fit();renderMap();
+})();
+</script>
+</body>
+</html>
