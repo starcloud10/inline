@@ -187,25 +187,27 @@ h2{font-size:18px;font-weight:700;line-height:22px}
 <!-- 4 REPORT -->
 <style>
 #r-k{font-size:10px;margin:14px 0 12px}
-#r-big{background:var(--cloud);border-radius:24px;height:144px;margin:44px 0 20px;text-align:center;padding-top:14px}
+#r-big{position:relative;background:var(--t2);border:1.5px solid var(--navy);box-shadow:0 4px 0 var(--navy);border-radius:24px;height:144px;margin:40px 0 24px;text-align:center;padding-top:14px;transition:background .25s}
+#r-tag{position:absolute;right:12px;top:12px;font-size:9.5px;background:var(--paper);border:1.5px solid var(--navy);border-radius:11px;padding:3px 10px}
 #r-num{font-family:var(--mono);font-weight:500;font-size:68px;line-height:76px;letter-spacing:-.02em}
 #r-big span{font-size:10px;display:block;margin-top:14px}
 #chips{display:flex;gap:8px;margin-bottom:28px}
 #chips button{flex:1;height:44px;border-radius:22px;border:1.5px solid var(--navy);font-family:var(--mono);font-weight:500;font-size:16px}
-#chips button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+#chips button{background:var(--paper);transition:transform .15s}
+#chips button.on{transform:translateY(-3px);box-shadow:0 3px 0 var(--navy)}
 #r-box{position:relative;margin-top:8px}
 #r-box{height:120px}
 #r-text{width:444.3px;height:147.7px;transform:scale(.8125);transform-origin:0 0;border:1.5px solid var(--navy);border-radius:22px;padding:17px 20px 37px;font-size:16px;line-height:22px;resize:none;outline:none;display:block}
 #r-text:focus{border-color:var(--navy)}
 #r-count{position:absolute;right:16px;bottom:12px;font-size:9.5px;color:var(--grey)}
-#r-info{background:var(--cloud);border-radius:12px;height:40px;line-height:40px;padding:0 16px;font-size:11px;color:var(--grey);margin-top:16px}
+#r-info{background:#F9D4F8;border:1.5px solid var(--navy);color:var(--navy);border-radius:12px;height:40px;line-height:37px;padding:0 16px;font-size:11px;color:var(--grey);margin-top:16px}
 #s-report .scroll{padding-bottom:86px}
 </style>
 <section class="screen" id="s-report">
 <div class="scroll">
 <button class="back mono" id="r-close">×&nbsp;&nbsp; Close</button>
 <div id="r-k" class="mono"></div><h1 id="r-h"></h1>
-<div id="r-big"><div id="r-num">30</div><span class="mono">Minutes</span></div>
+<div id="r-big"><div id="r-tag" class="mono"></div><div id="r-num">30</div><span class="mono">Minutes</span></div>
 <div id="chips"><button data-m="10">10</button><button data-m="20">20</button><button data-m="30" class="on">30</button><button data-m="45">45</button><button data-m="60">60+</button></div>
 <h2>Leave something for the next person</h2>
 <div id="r-box"><textarea id="r-text" maxlength="140" placeholder="What should the next person in line know?"></textarea><span id="r-count" class="mono">0 / 140</span></div>
@@ -495,7 +497,8 @@ function renderReport(){var L=S.line;
  $('r-h').textContent=L.cp===4?'How long did you wait?':'How long so far?';
  setMins(S.mins);count();
 }
-function setMins(m){S.mins=m;$('r-num').textContent=m===60?'60+':m;document.querySelectorAll('#chips button').forEach(function(b){b.classList.toggle('on',+b.dataset.m===m)})}
+function setMins(m){S.mins=m;$('r-num').textContent=m===60?'60+':m;var st=status(m);$('r-big').style.background=st.c;$('r-tag').textContent=st.n+' '+st.t;
+ document.querySelectorAll('#chips button').forEach(function(b){var on=+b.dataset.m===m;b.classList.toggle('on',on);b.style.background=on?status(+b.dataset.m).c:''})}
 function count(){$('r-count').textContent=$('r-text').value.length+' / 140'}
 document.querySelectorAll('#chips button').forEach(function(b){b.onclick=function(){setMins(+b.dataset.m)}});
 $('r-text').addEventListener('input',count);
