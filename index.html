@@ -427,7 +427,7 @@ function lookup(q){if(q.length<3||REMOTE[q]||location.protocol==='file:')return;
    var sub=[p.street&&p.street!==p.name?p.street:'',p.district||p.locality||'',p.city&&p.city!=='New York'?p.city:''].filter(Boolean).slice(0,2).join(' · ')||'New York';
    var key=p.name+sub;if(seen[key])return null;seen[key]=1;
    var st=/highway/.test(p.osm_key||'');return {rank:5,st:proj([c[1],c[0]]),name:p.name,sub:sub,tag:st?'STREET':'PLACE',g:1,k:st?18:20}}).filter(Boolean);
-  if($('search').value.trim()===q&&document.activeElement===$('search'))suggest()}).catch(function(){REMOTE[q]=[]})}catch(e){}},280)}
+  if($('search').value.trim()===q&&S.query===q)suggest()}).catch(function(){REMOTE[q]=[]})}catch(e){}},280)}
 function suggest(){var inp=$('search'),q=inp.value.trim(),box=$('sugg');S.query=q;S.mark=null;$('s-clear').style.display=inp.value?'block':'none';
  box.textContent='';if(!q){box.style.display='none';renderMap();return}
  var rs=results(q);if(rs.length<6){lookup(q);(REMOTE[q]||[]).forEach(function(r){if(rs.length<6&&!rs.some(function(o){return o.name.toLowerCase()===r.name.toLowerCase()}))rs.push(r)})}
