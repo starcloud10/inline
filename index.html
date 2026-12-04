@@ -8,7 +8,7 @@
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 /* Line Check NYC prototype. 393x852 phone canvas, scaled to fit. Tokens from the InDesign screens. */
-:root{--navy:#293460;--red:#F96848;--red-s:#FB9A82;--red-h:#FDD3C6;--pink:#F782D8;--pink-s:#F9B3E6;--pink-h:#FBDDF3;--yel:#FFB866;--yel-h:#FFE0B8;--cloud:#F5F6F8;--block:#ECEEF2;--line:#DADDE4;--park:#D9EBD8;--grey:#8A8FA0;--page:#E4E6EC;
+:root{--t1:#47B5A8;--t1h:#C5E8E3;--t2:#F49625;--t2h:#FCDDB6;--t3:#F76F54;--t3h:#FCD0C6;--t4:#EA5E86;--t4h:#F8C9D7;--navy:#293460;--red:#F96848;--red-s:#FB9A82;--red-h:#FDD3C6;--pink:#F782D8;--pink-s:#F9B3E6;--pink-h:#FBDDF3;--yel:#FFB866;--yel-h:#FFE0B8;--cloud:#F5F6F8;--block:#ECEEF2;--line:#DADDE4;--park:#D9EBD8;--grey:#8A8FA0;--page:#E4E6EC;
 --sans:'Inter','Helvetica Neue',Helvetica,Arial,sans-serif;--mono:'DM Mono',Menlo,Consolas,monospace}
 @media (prefers-color-scheme:dark){:root{--page:#12162A}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -61,7 +61,7 @@ h2{font-size:18px;font-weight:700;line-height:22px}
 #sugg{position:absolute;left:16px;top:104px;width:361px;background:#fff;border:1px solid var(--line);border-radius:18px;z-index:6;padding:6px 0;display:none;box-shadow:0 10px 30px rgba(41,52,96,.12)}
 #sugg button{display:flex;justify-content:space-between;align-items:center;width:100%;padding:8px 18px;text-align:left;font-size:13px}
 #sugg button:active{background:var(--cloud)}
-#sugg span{display:block;font-size:10.5px;color:var(--grey);margin-top:2px}
+#sugg div span{display:block;font-size:10.5px;color:var(--grey);margin-top:2px}
 #sugg b{font-family:var(--mono);font-weight:500;font-size:11px;white-space:nowrap;margin-left:12px}
 #sugg b.g{color:var(--grey);font-size:9.5px}
 #sugg .none{padding:10px 18px;font-size:12px;color:var(--grey)}
@@ -70,7 +70,11 @@ h2{font-size:18px;font-weight:700;line-height:22px}
 #legend{position:absolute;right:13px;top:128px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:5px 12px 7px 8px;font-size:10px;line-height:10px;z-index:3}
 #legend b{font-weight:400;display:block;margin-bottom:5px}
 #legend i{display:inline-block;width:7px;height:7px;border-radius:50%;margin:0 5px 0 2px}
-#legend span{display:block;color:var(--grey)}
+#legend span{display:block;color:var(--grey);margin-top:2px}
+.fi{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;font-size:12px;line-height:1;flex:none;font-family:'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif}
+.pin .fi{position:absolute;left:50%;top:50%;margin:-12px;width:24px;height:24px;border:2px solid #fff;font-size:13px}
+.pin.em::after{display:none}
+.row .fi,.note .fi{margin-right:8px}.row span.nm{flex:1}
 .pin{position:absolute;z-index:2;transform:translate(-50%,-50%);border-radius:50%}
 .pin:not(.cl)::after{content:"";position:absolute;left:50%;top:50%;width:9px;height:9px;margin:-6.5px;border-radius:50%;background:var(--c);border:2px solid #fff}
 .pin.dim,.plabel.dim{opacity:.25}
@@ -102,7 +106,7 @@ h2{font-size:18px;font-weight:700;line-height:22px}
 <div id="hood" class="mono">New York City</div>
 <div id="mlabels"></div><div id="mark" class="ml mk mono" style="display:none"></div>
 <div id="zoom"><button id="z-in" aria-label="Zoom in">+</button><button id="z-out" aria-label="Zoom out">−</button><button id="z-me" aria-label="Go to my location"><i></i></button></div>
-<div id="legend" class="mono"><b>Size = wait</b><span><i style="background:var(--yel)"></i>Chill</span><span><i style="background:var(--pink)"></i>Busy</span><span><i style="background:var(--red-s)"></i>Packed</span></div>
+<div id="legend" class="mono"><b>Size = wait</b><span><i style="background:var(--t1)"></i>01 under 15</span><span><i style="background:var(--t2)"></i>02 15 to 30</span><span><i style="background:var(--t3)"></i>03 30 to 45</span><span><i style="background:var(--t4)"></i>04 45+</span></div>
 <div id="pins"></div>
 <div id="sheet"><h2>Longest lines right now</h2><div id="longest"></div></div>
 </section>
@@ -110,13 +114,15 @@ h2{font-size:18px;font-weight:700;line-height:22px}
 <!-- 2 VENUE -->
 <style>
 .back{font-size:10px;padding:2px 0 14px;display:block}
-#photo{height:170px;border-radius:18px;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;font-size:10px;margin-bottom:22px}
+#photo{position:relative;height:170px;border-radius:18px;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font-size:9.5px;margin-bottom:22px}
+#photo .big{font-size:64px;line-height:1;font-family:'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif}
+#photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #v-sub{font-size:11px;color:var(--grey);margin-top:6px}
 #v-wait{display:flex;align-items:center;gap:22px;margin:14px 0 18px}
 #v-num{font-size:68px;font-weight:800;letter-spacing:-.03em;line-height:70px;min-width:86px}
 #v-wait .m{font-size:10px;line-height:20px;flex:1}
 #v-wait .m span{color:var(--grey);display:block}
-#v-pill{height:26px;line-height:26px;padding:0 22px;border-radius:13px;font-size:10px;background:var(--red-s)}
+#v-pill{height:26px;line-height:26px;padding:0 16px;white-space:nowrap;border-radius:13px;font-size:10px;background:var(--red-s)}
 #v-stats{display:flex;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:10px 0 13px}
 #v-stats div{flex:1;font-family:var(--mono);font-weight:500;font-size:16px}
 #v-stats span{display:block;font-size:10px;font-weight:400;color:var(--grey);margin-top:5px}
@@ -133,7 +139,7 @@ h2{font-size:18px;font-weight:700;line-height:22px}
 <section class="screen" id="s-venue">
 <div class="scroll">
 <button class="back mono" data-go="map">‹&nbsp;&nbsp; Map</button>
-<div id="photo" class="mono">Venue photo</div>
+<div id="photo" class="mono"></div>
 <h1 id="v-name"></h1><div id="v-sub"></div>
 <div id="v-wait"><div id="v-num"></div><div class="m mono">Min wait<span id="v-upd"></span></div><div id="v-pill" class="mono"></div></div>
 <div id="v-stats"><div><b id="v-inline"></b><span class="mono">In line</span></div><div><b id="v-reports"></b><span class="mono">Reports today</span></div><div>4<span class="mono">Checkpoints</span></div></div>
@@ -162,7 +168,7 @@ h2{font-size:18px;font-weight:700;line-height:22px}
 #scard{position:absolute;left:16px;right:16px;bottom:14px;background:#fff;color:var(--navy);border-radius:24px;padding:16px 20px 16px;text-align:left}
 #sc-k{font-size:10px}
 #sc-prog{display:flex;gap:8px;margin:13px 0 18px}
-#sc-prog i{flex:1;height:5px;border-radius:3px;background:var(--block)}#sc-prog i.f{background:var(--red-s)}
+#sc-prog i{flex:1;height:5px;border-radius:3px;background:var(--block)}#sc-prog i.f{background:var(--t3)}
 #sc-q{font-size:13px;line-height:18px;margin-top:6px;min-height:54px}
 #sc-n{font-size:9.5px;color:var(--grey);margin:6px 0 14px}
 #scard .cta{width:100%;height:44px}
@@ -219,7 +225,7 @@ h2{font-size:18px;font-weight:700;line-height:22px}
 .note{background:#fff;border-radius:18px;padding:14px 16px 13px;margin-bottom:12px}
 .note.new{animation:drop .5s}
 @keyframes drop{from{opacity:0;transform:translateY(-14px)}}
-.note .h{font-size:10px;display:flex;align-items:center;gap:8px}
+.note .h{font-size:10px;display:flex;align-items:center}
 .note .h i{width:9px;height:9px;border-radius:50%}
 .note p{font-size:13px;line-height:18px;margin:11px 0 0;min-height:54px;word-wrap:break-word}
 .note .f{display:flex;justify-content:space-between;font-size:9.5px;color:var(--grey);margin-bottom:7px}
@@ -234,7 +240,7 @@ h2{font-size:18px;font-weight:700;line-height:22px}
 <!-- 6 PROFILE -->
 <style>
 #me{display:flex;align-items:center;gap:14px;margin:10px 4px 20px}
-#me .av{width:64px;height:64px;border-radius:50%;background:var(--pink-s);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px}
+#me .av{width:64px;height:64px;border-radius:50%;background:#F9D4F8;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px}
 #me .cap{font-size:10px;margin-top:5px}
 #pstats{display:flex;background:var(--cloud);border-radius:20px;padding:16px 16px 24px;margin-bottom:22px}
 #pstats div{flex:1;font-family:var(--mono);font-weight:500;font-size:16px}
@@ -251,7 +257,7 @@ h2{font-size:18px;font-weight:700;line-height:22px}
 <svg id="pmap" width="361" height="224" viewBox="0 0 361 224"><rect width="361" height="224" fill="#ECEEF2"/>
 <g fill="#fff" stroke="#DADDE4" stroke-width=".6"><rect x="-2" y="38" width="365" height="7"/><rect x="-2" y="122" width="365" height="7"/><rect x="-2" y="164" width="365" height="7"/><rect x="57" y="-2" width="7" height="228"/><rect x="114" y="-2" width="7" height="228"/><rect x="228" y="-2" width="7" height="228"/><rect x="285" y="-2" width="7" height="228"/></g>
 <g fill="#FFE8D0"><rect y="79" width="361" height="10"/><rect x="170" width="10" height="224"/></g>
-<g><circle cx="74" cy="54" r="16" fill="#FDD3C6"/><circle cx="74" cy="54" r="4" fill="#FB9A82" stroke="#fff" stroke-width="1.5"/><circle cx="284" cy="104" r="22" fill="#FDD3C6"/><circle cx="284" cy="104" r="4" fill="#FB9A82" stroke="#fff" stroke-width="1.5"/><circle cx="194" cy="34" r="9" fill="#FFE0B8"/><circle cx="194" cy="34" r="4" fill="#FFB866" stroke="#fff" stroke-width="1.5"/><circle cx="314" cy="184" r="8" fill="#FFE0B8"/><circle cx="314" cy="184" r="4" fill="#FFB866" stroke="#fff" stroke-width="1.5"/><circle cx="134" cy="164" r="12" fill="#FBDDF3"/><circle cx="134" cy="164" r="4" fill="#F9B3E6" stroke="#fff" stroke-width="1.5"/><circle cx="44" cy="174" r="10" fill="#FBDDF3"/><circle cx="44" cy="174" r="4" fill="#F9B3E6" stroke="#fff" stroke-width="1.5"/></g></svg>
+<g><circle cx="74" cy="54" r="16" fill="#FCD0C6"/><circle cx="74" cy="54" r="4" fill="#F76F54" stroke="#fff" stroke-width="1.5"/><circle cx="284" cy="104" r="22" fill="#FCD0C6"/><circle cx="284" cy="104" r="4" fill="#F76F54" stroke="#fff" stroke-width="1.5"/><circle cx="194" cy="34" r="9" fill="#C5E8E3"/><circle cx="194" cy="34" r="4" fill="#47B5A8" stroke="#fff" stroke-width="1.5"/><circle cx="314" cy="184" r="8" fill="#C5E8E3"/><circle cx="314" cy="184" r="4" fill="#47B5A8" stroke="#fff" stroke-width="1.5"/><circle cx="134" cy="164" r="12" fill="#FCDDB6"/><circle cx="134" cy="164" r="4" fill="#F49625" stroke="#fff" stroke-width="1.5"/><circle cx="44" cy="174" r="10" fill="#FCDDB6"/><circle cx="44" cy="174" r="4" fill="#F49625" stroke="#fff" stroke-width="1.5"/></g></svg>
 <h2 style="margin:0 4px 4px">Recent lines</h2><div id="recent"></div>
 <div class="cap" style="margin:18px 4px 0">Prototype. All venues, waits and notes are sample data.</div>
 </div></section>
@@ -276,22 +282,22 @@ function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cl
 
 /* ---------- sample data ---------- */
 var V={
- corner:{name:'Corner Slice',sub:'Pizza · DeKalb Ave · Clinton Hill',ll:[40.6895,-73.9665],wait:45,reports:12,upd:3,peak:8},
- bagel:{name:'Bagel Club',sub:'Bagels · Willoughby Ave · Fort Greene',ll:[40.6932,-73.9700],wait:20,reports:7,upd:8,peak:0},
- owl:{name:'Night Owl',sub:'Bar · Lafayette Ave · Clinton Hill',ll:[40.6880,-73.9625],wait:65,reports:18,upd:1,peak:10},
- mint:{name:'Mint Cafe',sub:'Cafe · Gates Ave · Clinton Hill',ll:[40.6850,-73.9715],wait:10,reports:4,upd:14,peak:1},
- pho:{name:'Pho 88',sub:'Vietnamese · Vanderbilt Ave · Clinton Hill',ll:[40.6842,-73.9690],wait:30,reports:9,upd:5,peak:7},
- ramen:{name:'Ramen Counter',sub:'Ramen · East Village · Manhattan',ll:[40.7285,-73.9850],wait:50,reports:21,upd:2,peak:8},
- bakery:{name:'Sunday Bakery',sub:'Bakery · West Village · Manhattan',ll:[40.7340,-74.0030],wait:35,reports:15,upd:6,peak:1},
- dumpling:{name:'Dumpling Window',sub:'Dumplings · Lower East Side · Manhattan',ll:[40.7180,-73.9905],wait:25,reports:11,upd:4,peak:2},
- roof:{name:'Roof 44',sub:'Rooftop bar · Midtown · Manhattan',ll:[40.7560,-73.9870],wait:40,reports:16,upd:3,peak:9},
- soul:{name:'Uptown Soul',sub:'Soul food · Harlem · Manhattan',ll:[40.8090,-73.9480],wait:20,reports:6,upd:11,peak:7},
- bedford:{name:'Bedford Bagel',sub:'Bagels · Williamsburg · Brooklyn',ll:[40.7180,-73.9570],wait:30,reports:13,upd:7,peak:0},
- coney:{name:'Boardwalk Dogs',sub:'Hot dogs · Coney Island · Brooklyn',ll:[40.5755,-73.9800],wait:20,reports:5,upd:16,peak:3},
- souvlaki:{name:'Souvlaki Cart',sub:'Greek · Astoria · Queens',ll:[40.7640,-73.9230],wait:15,reports:6,upd:9,peak:7},
- noodle:{name:'Main St Noodle',sub:'Noodles · Flushing · Queens',ll:[40.7590,-73.8300],wait:55,reports:19,upd:2,peak:7},
- deli:{name:'Belmont Deli',sub:'Deli · Belmont · The Bronx',ll:[40.8550,-73.8880],wait:25,reports:8,upd:10,peak:2},
- cones:{name:'Ferry Cones',sub:'Ice cream · St. George · Staten Island',ll:[40.6430,-74.0760],wait:10,reports:3,upd:20,peak:4}
+ corner:{cat:'pizza',name:'Corner Slice',sub:'Pizza · DeKalb Ave · Clinton Hill',ll:[40.6895,-73.9665],wait:45,reports:12,upd:3,peak:8},
+ bagel:{cat:'bagel',name:'Bagel Club',sub:'Bagels · Willoughby Ave · Fort Greene',ll:[40.6932,-73.9700],wait:20,reports:7,upd:8,peak:0},
+ owl:{cat:'drinks',name:'Night Owl',sub:'Bar · Lafayette Ave · Clinton Hill',ll:[40.6880,-73.9625],wait:65,reports:18,upd:1,peak:10},
+ mint:{cat:'coffee',name:'Mint Cafe',sub:'Cafe · Gates Ave · Clinton Hill',ll:[40.6850,-73.9715],wait:10,reports:4,upd:14,peak:1},
+ pho:{cat:'noodles',name:'Pho 88',sub:'Vietnamese · Vanderbilt Ave · Clinton Hill',ll:[40.6842,-73.9690],wait:30,reports:9,upd:5,peak:7},
+ ramen:{cat:'noodles',name:'Ramen Counter',sub:'Ramen · East Village · Manhattan',ll:[40.7285,-73.9850],wait:50,reports:21,upd:2,peak:8},
+ bakery:{cat:'cookie',name:'Sunday Bakery',sub:'Cookies · West Village · Manhattan',ll:[40.7340,-74.0030],wait:35,reports:15,upd:6,peak:1},
+ dumpling:{cat:'dumpling',name:'Dumpling Window',sub:'Dumplings · Lower East Side · Manhattan',ll:[40.7180,-73.9905],wait:25,reports:11,upd:4,peak:2},
+ roof:{cat:'drinks',name:'Roof 44',sub:'Rooftop bar · Midtown · Manhattan',ll:[40.7560,-73.9870],wait:40,reports:16,upd:3,peak:9},
+ soul:{cat:'plate',name:'Uptown Soul',sub:'Soul food · Harlem · Manhattan',ll:[40.8090,-73.9480],wait:20,reports:6,upd:11,peak:7},
+ bedford:{cat:'bagel',name:'Bedford Bagel',sub:'Bagels · Williamsburg · Brooklyn',ll:[40.7180,-73.9570],wait:30,reports:13,upd:7,peak:0},
+ coney:{cat:'hotdog',name:'Boardwalk Dogs',sub:'Hot dogs · Coney Island · Brooklyn',ll:[40.5755,-73.9800],wait:20,reports:5,upd:16,peak:3},
+ souvlaki:{cat:'plate',name:'Souvlaki Cart',sub:'Greek · Astoria · Queens',ll:[40.7640,-73.9230],wait:15,reports:6,upd:9,peak:7},
+ noodle:{cat:'noodles',name:'Main St Noodle',sub:'Noodles · Flushing · Queens',ll:[40.7590,-73.8300],wait:55,reports:19,upd:2,peak:7},
+ deli:{cat:'sandwich',name:'Belmont Deli',sub:'Deli · Belmont · The Bronx',ll:[40.8550,-73.8880],wait:25,reports:8,upd:10,peak:2},
+ cones:{cat:'icecream',name:'Ferry Cones',sub:'Ice cream · St. George · Staten Island',ll:[40.6430,-74.0760],wait:10,reports:3,upd:20,peak:4}
 };
 var PLACES={b:[['Manhattan',40.783,-73.966],['Brooklyn',40.645,-73.95],['Queens',40.72,-73.81],['The Bronx',40.85,-73.87],['Staten Island',40.58,-74.15]],
  h:[['Financial District',40.7075,-74.009],['Lower East Side',40.7135,-73.984],['East Village',40.7245,-73.979],['West Village',40.737,-74.006],['Chelsea',40.7465,-74.001],['Midtown',40.752,-73.981],['Upper West Side',40.787,-73.9755],['Upper East Side',40.7736,-73.9566],['Harlem',40.8136,-73.9445],['Washington Heights',40.8417,-73.9394],
@@ -325,8 +331,10 @@ var CP=[null,
 var ME={min:860,lines:23,notes:31,recent:[{n:'Corner Slice',w:'Tonight',m:40},{n:'Night Owl',w:'Last Fri',m:55},{n:'Bagel Club',w:'Sun',m:15}]};
 var S={venue:'corner',line:{v:'corner',cp:2},filter:'all',mins:30,back:'map',query:''};
 
-function status(w){return w<=15?{t:'Chill',c:'var(--yel)',h:'var(--yel-h)'}:w<=30?{t:'Busy',c:'var(--pink-s)',h:'var(--pink-h)'}:{t:'Packed',c:'var(--red-s)',h:'var(--red-h)'}}
-function barColor(b){return b>.7?'var(--red-s)':b>.52?'var(--pink-s)':b>.36?'var(--yel)':'var(--yel-h)'}
+function status(w){var i=w<=15?1:w<=30?2:w<=45?3:4;return {n:'0'+i,t:['','Chill','Steady','Busy','Packed'][i],c:'var(--t'+i+')',h:'var(--t'+i+'h)'}}
+var CAT={pizza:['🍕','#FFD094'],bagel:['🥯','#F7E9B2'],drinks:['🍸','#F9D4F8'],coffee:['☕','#FCC4C0'],noodles:['🍜','#DDF2B8'],dumpling:['🥟','#DDF2B8'],cookie:['🍪','#FBB28B'],icecream:['🍦','#A3C1E2'],hotdog:['🌭','#F7E289'],plate:['🍽️','#AECFD0'],sandwich:['🥪','#DBC0E8']};
+function badge(k,cls){var c=CAT[V[k].cat]||CAT.plate,e=el('span','fi'+(cls?' '+cls:''),c[0]);e.style.background=c[1];return e}
+function barColor(b){return b>.75?'var(--t4)':b>.52?'var(--t3)':b>.3?'var(--t2)':'var(--t1)'}
 
 /* ---------- navigation ---------- */
 var TAB={map:'map',venue:'map',scan:'scan',report:'scan',feed:'feed',profile:'profile'};
@@ -379,12 +387,13 @@ function renderMap(){clampView();var k=view.k;
     var x0=Math.min.apply(0,xs),x1=Math.max.apply(0,xs),y0=Math.min.apply(0,ys),y1=Math.max.apply(0,ys);
     fly((x0+x1)/2,(y0+y1)/2,Math.min(22,Math.max(view.k*2.2,200/Math.max(x1-x0,y1-y0,1))))}}
   else{p.setAttribute('aria-label',v.name);p.onclick=function(){openVenue(c.keys[0])}}
+  if(n===1&&r>=15){p.classList.add('em');p.appendChild(badge(c.keys[0]))}
   box.appendChild(p);
   if((n>1&&k>=1.2)||(n===1&&k>=2.5)){var l=el('button','plabel mono'+(hit?'':' dim'),n>1?n+' lines · up to '+v.wait+' min':v.name+' · '+v.wait+' min');
    l.style.cssText='left:'+Math.min(393-70,Math.max(70,c.x))+'px;top:'+(c.y+r+5)+'px';l.onclick=p.onclick;box.appendChild(l)}});
  var list=$('longest');list.textContent='';
  vis.filter(function(q){return match(V[q])}).sort(function(a,b){return V[b].wait-V[a].wait}).slice(0,3).forEach(function(key){
-  var r=el('button','row');r.appendChild(el('span',null,V[key].name));r.appendChild(el('b','mono',V[key].wait+' min'));r.onclick=function(){openVenue(key)};list.appendChild(r)});
+  var r=el('button','row');r.appendChild(badge(key));r.appendChild(el('span','nm',V[key].name));r.appendChild(el('b','mono',V[key].wait+' min'));r.onclick=function(){openVenue(key)};list.appendChild(r)});
  if(!list.children.length)list.appendChild(el('div','cap',S.query?'No lines match in this area.':'No lines reported in this area yet. Zoom out or move the map.'));
 }
 function openVenue(k){S.venue=k;go('venue')}
@@ -431,7 +440,7 @@ function lookup(q){if(q.length<3||REMOTE[q]||location.protocol==='file:')return;
 function suggest(){var inp=$('search'),q=inp.value.trim(),box=$('sugg');S.query=q;S.mark=null;$('s-clear').style.display=inp.value?'block':'none';
  box.textContent='';if(!q){box.style.display='none';renderMap();return}
  var rs=results(q);if(rs.length<6){lookup(q);(REMOTE[q]||[]).forEach(function(r){if(rs.length<6&&!rs.some(function(o){return o.name.toLowerCase()===r.name.toLowerCase()}))rs.push(r)})}
- rs.forEach(function(r){var b=el('button');var l=el('div',null,r.name);l.appendChild(el('span',null,r.sub));b.appendChild(l);b.appendChild(el('b',r.g?'g':'',r.tag));
+ rs.forEach(function(r){var b=el('button');if(r.v){var fi=badge(r.v);fi.style.marginRight='10px';b.appendChild(fi)}var l=el('div',null,r.name);l.style.flex='1';l.appendChild(el('span',null,r.sub));b.appendChild(l);b.appendChild(el('b',r.g?'g':'',r.tag));
   b.onpointerdown=function(e){e.preventDefault()};b.onclick=function(){pick(r)};box.appendChild(b)});
  if(!rs.length)box.appendChild(el('div','none','No spots, streets or neighborhoods match “'+q+'”.'));
  box.style.display='block';renderMap()}
@@ -445,7 +454,10 @@ $('s-clear').onclick=function(){var i=$('search');i.value='';S.query='';S.mark=n
 function renderVenue(){var v=V[S.venue],st=status(v.wait);
  $('v-name').textContent=v.name;$('v-sub').textContent=v.sub;$('v-num').textContent=v.wait;
  $('v-upd').textContent=v.upd===0?'Updated just now':'Updated '+v.upd+' min ago';
- $('v-pill').textContent=st.t;$('v-pill').style.background=st.c;
+ $('v-pill').textContent=st.n+' '+st.t;$('v-pill').style.background=st.c;
+ var ph=$('photo'),c=CAT[v.cat]||CAT.plate;ph.textContent='';ph.style.background=c[1];ph.appendChild(el('div','big',c[0]));ph.appendChild(el('div',null,'Photo coming soon'));
+ /* venue photos: drop img/<key>.jpg next to index.html (e.g. img/corner.jpg) and it shows up here */
+ if(location.protocol!=='file:'&&!v.noimg){var im=new Image();im.alt=v.name;im.onload=function(){if(S.venue===vk)ph.appendChild(im)};im.onerror=function(){v.noimg=1};var vk=S.venue;im.src='img/'+vk+'.jpg'}
  $('v-inline').textContent='~'+Math.round(v.wait*.85);$('v-reports').textContent=v.reports;
  var bars=$('v-bars');bars.textContent='';v.bars.forEach(function(b){var i=el('i');i.style.height=Math.max(8,b*100)+'%';i.style.background=barColor(b);bars.appendChild(i)});
  var box=$('v-notes');box.textContent='';
@@ -500,7 +512,7 @@ function renderFeed(){var f=$('filters');f.textContent='';
  var box=$('notes');box.textContent='';
  var list=NOTES.filter(function(n){return S.filter==='all'||n.v===S.filter});
  list.forEach(function(n){var c=el('div','note'+(n.fresh?' new':''));n.fresh=false;
-  var h=el('div','h mono');var dot=el('i');dot.style.background=status(V[n.v].wait).c;h.appendChild(dot);h.appendChild(el('span',null,V[n.v].name+' · Checkpoint '+n.cp));
+  var h=el('div','h mono');h.appendChild(badge(n.v));h.appendChild(el('span',null,V[n.v].name+' · Checkpoint '+n.cp));
   var ft=el('div','f mono');ft.appendChild(el('span',null,'Waited '+(n.waited===60?'60+':n.waited)+' min'));ft.appendChild(el('span',null,n.left+'h left'));
   var bar=el('div','bar');var fill=el('i');fill.style.width=(n.left/24*100)+'%';bar.appendChild(fill);
   c.appendChild(h);c.appendChild(el('p',null,n.text));c.appendChild(ft);c.appendChild(bar);box.appendChild(c)});
