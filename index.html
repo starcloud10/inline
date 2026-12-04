@@ -49,6 +49,7 @@ h2{font-size:18px;font-weight:700;line-height:22px}
 <style>
 #s-map{background:#F7F8FA;touch-action:none;user-select:none;-webkit-user-select:none}
 .ml{position:absolute;z-index:1;white-space:nowrap;font-size:9.5px;color:var(--grey);transform:translate(-50%,-50%);pointer-events:none}
+.ml.mk{z-index:3;background:var(--navy);color:#fff;border-radius:11px;padding:0 10px;height:22px;line-height:22px;font-size:10px}
 .ml.b{font-size:10.5px;color:var(--navy);font-weight:500}.ml.v{transform:translate(-50%,-50%) rotate(-90deg)}
 #zoom{position:absolute;right:13px;top:498px;z-index:3;display:flex;flex-direction:column;gap:6px}
 #zoom button{width:38px;height:38px;border-radius:50%;background:#fff;border:1px solid var(--line);font-size:20px;line-height:1}
@@ -95,11 +96,11 @@ h2{font-size:18px;font-weight:700;line-height:22px}
 <g clip-path="url(#land)" fill="#D9EBD8"><polygon points="435.2,311.2 421.7,303.8 457.6,238.8 471.1,246.4"/><polygon points="438.2,496.0 425.3,518.0 436.7,538.0 451.1,532.0 451.1,512.0 441.2,496.0"/><polygon points="428.3,453.0 434.4,453.0 434.4,461.0 428.3,461.0"/><polygon points="629.3,326.0 639.9,360.0 647.4,402.0 627.7,400.0 621.7,356.0"/><polygon points="545.9,24.0 583.8,24.0 583.8,66.0 545.9,66.0"/><polygon points="667.2,70.0 705.1,70.0 705.1,130.0 667.2,130.0"/><polygon points="573.1,100.0 591.3,100.0 591.3,160.0 573.1,160.0"/><polygon points="166.8,650.0 219.9,650.0 219.9,700.0 166.8,700.0"/></g>
 <g id="roads" fill="none" stroke="#FFE8D0" stroke-linecap="round" stroke-linejoin="round"><polyline points="373.8,431.0 407.9,373.0 417.0,322.0 427.6,268.0 451.1,220.0 487.5,138.0 529.2,94.0" vector-effect="non-scaling-stroke"/><polyline points="398.8,378.0 478.4,234.0" vector-effect="non-scaling-stroke"/><polyline points="413.9,440.0 428.3,472.0 451.8,514.0 474.6,576.0 514.0,622.0" vector-effect="non-scaling-stroke"/><polyline points="395.7,458.0 428.3,472.0 479.1,484.0 545.9,488.0 621.7,470.0 682.3,450.0" vector-effect="non-scaling-stroke"/><polyline points="495.8,352.0 576.2,366.0 630.8,398.0 673.2,434.0" vector-effect="non-scaling-stroke"/><polyline points="488.2,340.0 561.0,330.0 652.0,312.0 773.3,316.0" vector-effect="non-scaling-stroke"/><polyline points="503.4,202.0 541.3,140.0 568.6,80.0" vector-effect="non-scaling-stroke"/><polyline points="288.1,630.0 227.4,710.0 106.1,790.0" vector-effect="non-scaling-stroke"/><polyline points="433.7,540.0 444.3,686.0" vector-effect="non-scaling-stroke"/><polyline points="420.0,459.6 470.0,461.4 508.0,455.0" vector-effect="non-scaling-stroke"/><polyline points="427.6,466.4 470.0,464.0 508.0,459.0" vector-effect="non-scaling-stroke"/><polyline points="438.8,445.0 442.0,485.0" vector-effect="non-scaling-stroke"/><polyline points="415.5,453.0 470.0,453.0 515.5,445.0" vector-effect="non-scaling-stroke"/></g>
 </g></svg>
-<input id="search" type="text" enterkeyhint="search" placeholder="Search a spot or neighborhood" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+<input id="search" type="text" enterkeyhint="search" placeholder="Search a spot, street or neighborhood" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
 <button id="s-clear" aria-label="Clear search">×</button>
 <div id="sugg"></div>
 <div id="hood" class="mono">New York City</div>
-<div id="mlabels"></div>
+<div id="mlabels"></div><div id="mark" class="ml mk mono" style="display:none"></div>
 <div id="zoom"><button id="z-in" aria-label="Zoom in">+</button><button id="z-out" aria-label="Zoom out">−</button><button id="z-me" aria-label="Go to my location"><i></i></button></div>
 <div id="legend" class="mono"><b>Size = wait</b><span><i style="background:var(--yel)"></i>Chill</span><span><i style="background:var(--pink)"></i>Busy</span><span><i style="background:var(--red-s)"></i>Packed</span></div>
 <div id="pins"></div>
@@ -298,6 +299,16 @@ var PLACES={b:[['Manhattan',40.783,-73.966],['Brooklyn',40.645,-73.95],['Queens'
  ['Astoria',40.771,-73.918],['Long Island City',40.7447,-73.9485],['Jackson Heights',40.7557,-73.8831],['Flushing',40.7665,-73.827],['Forest Hills',40.718,-73.8448],['Jamaica',40.7027,-73.789],['Ridgewood',40.7043,-73.9018],['Rockaway',40.585,-73.82],
  ['South Bronx',40.816,-73.918],['Belmont',40.861,-73.889],['Riverdale',40.899,-73.909],['Pelham Bay',40.85,-73.833],['St. George',40.648,-74.083],['Great Kills',40.554,-74.151],['Tottenville',40.512,-74.24]],
  s:[['DeKalb Ave',40.6903,-73.9800],['Willoughby Ave',40.6921,-73.9610],['Lafayette Ave',40.6866,-73.9745],['Gates Ave',40.6858,-73.9600],['Myrtle Ave',40.6940,-73.9640],['Fort Greene Park',40.6915,-73.9755],['Vanderbilt Ave',40.6800,-73.9682,1]]};
+var STREETS=[
+['Grand Ave',40.688,-73.9625,'Clinton Hill · Brooklyn'],['Myrtle Ave',40.6935,-73.9655,'Clinton Hill · Brooklyn'],['DeKalb Ave',40.6897,-73.9665,'Clinton Hill · Brooklyn'],['Willoughby Ave',40.6922,-73.964,'Clinton Hill · Brooklyn'],['Lafayette Ave',40.688,-73.9665,'Clinton Hill · Brooklyn'],['Greene Ave',40.6865,-73.9665,'Clinton Hill · Brooklyn'],['Gates Ave',40.685,-73.963,'Clinton Hill · Brooklyn'],['Fulton St',40.6832,-73.966,'Clinton Hill · Brooklyn'],['Atlantic Ave',40.6812,-73.966,'Prospect Heights · Brooklyn'],['Flushing Ave',40.6985,-73.962,'Navy Yard · Brooklyn'],
+['Vanderbilt Ave',40.688,-73.9688,'Clinton Hill · Brooklyn'],['Clinton Ave',40.689,-73.9677,'Clinton Hill · Brooklyn'],['Waverly Ave',40.689,-73.9668,'Clinton Hill · Brooklyn'],['Washington Ave',40.688,-73.9657,'Clinton Hill · Brooklyn'],['Hall St',40.692,-73.9647,'Clinton Hill · Brooklyn'],['Ryerson St',40.692,-73.9638,'Clinton Hill · Brooklyn'],['St James Pl',40.686,-73.964,'Clinton Hill · Brooklyn'],['Classon Ave',40.689,-73.9598,'Clinton Hill · Brooklyn'],['Franklin Ave',40.689,-73.9575,'Bed-Stuy · Brooklyn'],['Bedford Ave',40.689,-73.9545,'Bed-Stuy · Brooklyn'],['Nostrand Ave',40.689,-73.9505,'Bed-Stuy · Brooklyn'],
+['Clermont Ave',40.689,-73.9705,'Fort Greene · Brooklyn'],['Adelphi St',40.689,-73.9715,'Fort Greene · Brooklyn'],['Carlton Ave',40.689,-73.9727,'Fort Greene · Brooklyn'],['Flatbush Ave',40.684,-73.9775,'Downtown Brooklyn'],['Smith St',40.684,-73.992,'Cobble Hill · Brooklyn'],['Court St',40.687,-73.994,'Cobble Hill · Brooklyn'],
+['Grand St',40.712,-73.952,'Williamsburg · Brooklyn'],['Metropolitan Ave',40.714,-73.952,'Williamsburg · Brooklyn'],['Bedford Ave',40.717,-73.9575,'Williamsburg · Brooklyn'],['Broadway',40.704,-73.947,'Williamsburg · Brooklyn'],['Knickerbocker Ave',40.7,-73.922,'Bushwick · Brooklyn'],['Eastern Pkwy',40.6705,-73.95,'Crown Heights · Brooklyn'],['Utica Ave',40.669,-73.931,'Crown Heights · Brooklyn'],['5th Ave',40.672,-73.979,'Park Slope · Brooklyn'],['4th Ave',40.67,-73.987,'Park Slope · Brooklyn'],['Ocean Pkwy',40.62,-73.97,'Midwood · Brooklyn'],['Kings Hwy',40.609,-73.957,'Midwood · Brooklyn'],['Surf Ave',40.575,-73.981,'Coney Island · Brooklyn'],
+['Broadway',40.759,-73.985,'Midtown · Manhattan'],['5th Ave',40.7535,-73.981,'Midtown · Manhattan'],['Park Ave',40.757,-73.9735,'Midtown · Manhattan'],['Madison Ave',40.757,-73.976,'Midtown · Manhattan'],['Lexington Ave',40.757,-73.971,'Midtown · Manhattan'],['Grand Central',40.7527,-73.9772,'Midtown · Manhattan'],['42nd St',40.755,-73.985,'Midtown · Manhattan'],['34th St',40.75,-73.988,'Midtown · Manhattan'],['57th St',40.765,-73.979,'Midtown · Manhattan'],['23rd St',40.742,-73.989,'Flatiron · Manhattan'],['14th St',40.735,-73.991,'Union Square · Manhattan'],
+['Houston St',40.725,-73.996,'SoHo · Manhattan'],['Canal St',40.719,-74.001,'Chinatown · Manhattan'],['Grand St',40.718,-73.993,'Lower East Side · Manhattan'],['Delancey St',40.7185,-73.988,'Lower East Side · Manhattan'],['Bowery',40.721,-73.9935,'Lower East Side · Manhattan'],['St Marks Pl',40.7285,-73.987,'East Village · Manhattan'],['Bleecker St',40.73,-74.001,'West Village · Manhattan'],['Wall St',40.7065,-74.009,'Financial District · Manhattan'],['Amsterdam Ave',40.79,-73.974,'Upper West Side · Manhattan'],['125th St',40.808,-73.946,'Harlem · Manhattan'],['Lenox Ave',40.809,-73.944,'Harlem · Manhattan'],
+['Queens Blvd',40.737,-73.88,'Elmhurst · Queens'],['Northern Blvd',40.755,-73.89,'Jackson Heights · Queens'],['Roosevelt Ave',40.747,-73.883,'Jackson Heights · Queens'],['Steinway St',40.762,-73.917,'Astoria · Queens'],['Ditmars Blvd',40.775,-73.91,'Astoria · Queens'],['Main St',40.759,-73.83,'Flushing · Queens'],['Jamaica Ave',40.702,-73.8,'Jamaica · Queens'],['Myrtle Ave',40.7,-73.906,'Ridgewood · Queens'],['Grand Ave',40.727,-73.893,'Maspeth · Queens'],
+['Grand Concourse',40.85,-73.903,'Fordham · The Bronx'],['Arthur Ave',40.855,-73.888,'Belmont · The Bronx'],['Fordham Rd',40.862,-73.895,'Fordham · The Bronx'],['Tremont Ave',40.847,-73.895,'Tremont · The Bronx'],['Jerome Ave',40.86,-73.902,'Fordham · The Bronx'],['149th St',40.816,-73.918,'South Bronx · The Bronx'],
+['Hylan Blvd',40.565,-74.11,'New Dorp · Staten Island'],['Victory Blvd',40.616,-74.11,'Castleton Corners · Staten Island'],['Bay St',40.633,-74.075,'St. George · Staten Island'],['Richmond Ave',40.58,-74.165,'New Springville · Staten Island']];
 var NOTES=[
  {v:'owl',cp:3,text:'Bouncer said the back room opens at 11. Worth staying.',waited:55,left:22},
  {v:'corner',cp:2,text:'The couple ahead of me is on their 4th date here. Ask them for recs.',waited:40,left:14},
@@ -351,6 +362,7 @@ function renderMap(){clampView();var k=view.k;
  near.sort(function(a,b){return a.d-b.d});
  var hs=near.filter(function(n){return n.t==='h'}),bs=near.filter(function(n){return n.t==='b'});
  $('hood').textContent=k<.9?'New York City · 5 boroughs':k<4?bs[0].n:k<12?hs[0].n+' · '+bs[0].n:hs[0].n+' · '+hs[1].n;
+ var mk=$('mark');if(S.mark){mk.style.display='';mk.textContent=S.mark.n;mk.style.left=sx(S.mark.p[0])+'px';mk.style.top=sy(S.mark.p[1])+'px'}else mk.style.display='none';
  /* pins: shrink and cluster when zoomed out */
  var f=Math.min(1,.35+.65*(k-KMIN)/(12-KMIN)),cl=[];
  Object.keys(V).sort(function(a,b){return V[b].wait-V[a].wait}).forEach(function(key){var v=V[key],x=sx(v.p[0]),y=sy(v.p[1]),r=(10+v.wait*.45)*f;
@@ -400,20 +412,23 @@ function results(q){q=q.toLowerCase();var out=[];
   if(i>-1||j>-1)out.push({rank:i===0?0:i>-1?1:3,v:k,name:v.name,sub:v.sub,tag:v.wait+' MIN'})});
  LAB.forEach(function(l){if(l.t==='s')return;var i=l.n.toLowerCase().indexOf(q);
   if(i>-1)out.push({rank:i===0?.5:2,l:l,name:l.n,sub:l.t==='b'?'Borough':'Neighborhood',tag:l.t==='b'?'BOROUGH':'AREA',g:1})});
- return out.sort(function(a,b){return a.rank-b.rank}).slice(0,6)}
+ STREETS.forEach(function(a){var i=a[0].toLowerCase().indexOf(q);if(i>-1)out.push({rank:i===0?.7:2.5,st:proj([a[1],a[2]]),name:a[0],sub:a[3],tag:'STREET',g:1})});
+ out.forEach(function(r){var p=r.v?V[r.v].p:r.st||r.l.p;r.d=Math.hypot(p[0]-HOME.x,p[1]-HOME.y)});
+ return out.sort(function(a,b){return a.rank-b.rank||a.d-b.d}).slice(0,6)}
 function pick(r){var inp=$('search');inp.value=r.name;inp.blur();S.query='';$('sugg').style.display='none';$('s-clear').style.display='block';
- if(r.v)fly(V[r.v].p[0],V[r.v].p[1],22);else fly(r.l.p[0],r.l.p[1],r.l.t==='b'?2.2:14);renderMap()}
+ S.mark=r.st?{p:r.st,n:r.name}:null;
+ if(r.st)fly(r.st[0],r.st[1],18);else if(r.v)fly(V[r.v].p[0],V[r.v].p[1],22);else fly(r.l.p[0],r.l.p[1],r.l.t==='b'?2.2:14);renderMap()}
 function suggest(){var inp=$('search'),q=inp.value.trim(),box=$('sugg');S.query=q;$('s-clear').style.display=inp.value?'block':'none';
  box.textContent='';if(!q){box.style.display='none';renderMap();return}
  var rs=results(q);rs.forEach(function(r){var b=el('button');var l=el('div',null,r.name);l.appendChild(el('span',null,r.sub));b.appendChild(l);b.appendChild(el('b',r.g?'g':'',r.tag));
   b.onpointerdown=function(e){e.preventDefault()};b.onclick=function(){pick(r)};box.appendChild(b)});
- if(!rs.length)box.appendChild(el('div','none','No spots or neighborhoods match “'+q+'”.'));
+ if(!rs.length)box.appendChild(el('div','none','No spots, streets or neighborhoods match “'+q+'”.'));
  box.style.display='block';renderMap()}
 $('search').addEventListener('input',suggest);
 $('search').addEventListener('focus',function(){if(this.value.trim())suggest()});
 $('search').addEventListener('blur',function(){setTimeout(function(){$('sugg').style.display='none'},120)});
 $('search').addEventListener('keydown',function(e){if(e.key==='Escape'){this.blur();return}if(e.key!=='Enter')return;e.preventDefault();var rs=results(this.value.trim());if(this.value.trim()&&rs.length)pick(rs[0])});
-$('s-clear').onclick=function(){var i=$('search');i.value='';S.query='';suggest();i.focus()};
+$('s-clear').onclick=function(){var i=$('search');i.value='';S.query='';S.mark=null;suggest();i.focus()};
 
 /* ---------- venue ---------- */
 function renderVenue(){var v=V[S.venue],st=status(v.wait);
