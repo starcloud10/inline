@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Line Check NYC</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 /* Line Check NYC prototype. 393x852 phone canvas, scaled to fit. Tokens from the InDesign screens. */
-:root{--t1:#F7E9B2;--t1h:#F7E9B2;--t2:#F49625;--t2h:#F49625;--t3:#F76F54;--t3h:#F76F54;--t4:#EA5E86;--t4h:#EA5E86;--navy:#293460;--red:#F96848;--red-s:#FB9A82;--red-h:#FDD3C6;--pink:#F782D8;--pink-s:#F9B3E6;--pink-h:#FBDDF3;--yel:#FFB866;--yel-h:#FFE0B8;--paper:#FFFBF2;--cloud:#F5ECDA;--block:#EDE2CC;--line:#E0D2B8;--cute:'Fredoka','Inter',sans-serif;--park:#D9EBD8;--grey:#756C60;--page:#EADFC9;
+:root{--t1:#F7E9B2;--t1h:#F7E9B2;--t2:#F49625;--t2h:#F49625;--t3:#F76F54;--t3h:#F76F54;--t4:#EA5E86;--t4h:#EA5E86;--navy:#293460;--red:#F96848;--red-s:#FB9A82;--red-h:#FDD3C6;--pink:#F782D8;--pink-s:#F9B3E6;--pink-h:#FBDDF3;--yel:#FFB866;--yel-h:#FFE0B8;--paper:#FFFBF2;--cloud:#F5ECDA;--block:#EDE2CC;--line:#E0D2B8;--park:#D9EBD8;--grey:#756C60;--page:#EADFC9;
 --sans:'Inter','Helvetica Neue',Helvetica,Arial,sans-serif;--mono:'DM Mono',Menlo,Consolas,monospace}
 @media (prefers-color-scheme:dark){:root{--page:#12162A}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -24,10 +24,10 @@ button{cursor:pointer}
 .screen.on{display:block}
 .scroll{position:absolute;inset:0;overflow-y:auto;padding:54px 16px 24px;scrollbar-width:none}
 .scroll::-webkit-scrollbar{display:none}
-.cta{display:block;width:361px;height:50px;border-radius:25px;background:var(--navy);color:#fff;font-family:var(--cute);font-weight:600;font-size:17px;box-shadow:0 4px 0 #F76F54}
+.cta{display:block;width:361px;height:50px;border-radius:25px;background:var(--navy);color:#fff;font-weight:700;font-size:15px;box-shadow:0 4px 0 #F76F54}
 .cta:active{opacity:.85}
-h1{font-family:var(--cute);font-size:30px;font-weight:600;letter-spacing:-.01em;line-height:32px}
-h2{font-family:var(--cute);font-size:19px;font-weight:600;line-height:22px}
+h1{font-size:28px;font-weight:800;letter-spacing:-.02em;line-height:32px}
+h2{font-size:18px;font-weight:700;line-height:22px}
 .cap{font-size:11px;color:var(--grey)}
 </style>
 </head>
@@ -54,7 +54,7 @@ h2{font-family:var(--cute);font-size:19px;font-weight:600;line-height:22px}
 #zoom{position:absolute;right:13px;top:498px;z-index:3;display:flex;flex-direction:column;gap:6px}
 #zoom button{width:38px;height:38px;border-radius:50%;background:var(--paper);border:1.5px solid var(--navy);font-size:20px;line-height:1}
 #zoom i{display:block;width:12px;height:12px;margin:auto;border-radius:50%;border:3px solid var(--navy)}
-.pin b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--cute);font-size:13px;font-weight:600}
+.pin b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:11px;font-weight:500}
 #mapsvg{position:absolute;left:0;top:0}
 #search{position:absolute;left:16px;top:52px;width:444.3px;height:56.6px;transform:scale(.8125);transform-origin:0 0;border-radius:29px;background:var(--paper);border:1.5px solid var(--navy);padding:0 56px 0 27px;font-size:16px;z-index:6;outline:none}
 #s-clear{position:absolute;right:26px;top:61px;width:28px;height:28px;border-radius:50%;background:var(--block);font-size:15px;line-height:1;z-index:7;display:none}
@@ -119,7 +119,7 @@ h2{font-family:var(--cute);font-size:19px;font-weight:600;line-height:22px}
 #photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #v-sub{font-size:11px;color:var(--grey);margin-top:6px}
 #v-wait{display:flex;align-items:center;gap:22px;margin:14px 0 18px}
-#v-num{font-family:var(--cute);font-size:70px;font-weight:600;letter-spacing:-.03em;line-height:70px;min-width:86px}
+#v-num{font-size:68px;font-weight:800;letter-spacing:-.03em;line-height:70px;min-width:86px}
 #v-wait .m{font-size:10px;line-height:20px;flex:1}
 #v-wait .m span{color:var(--grey);display:block}
 #v-pill{border:1.5px solid var(--navy);height:26px;line-height:23px;padding:0 16px;white-space:nowrap;border-radius:13px;font-size:10px;background:var(--red-s)}
