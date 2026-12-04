@@ -55,7 +55,15 @@ h2{font-size:18px;font-weight:700;line-height:22px}
 #zoom i{display:block;width:12px;height:12px;margin:auto;border-radius:50%;border:3px solid var(--navy)}
 .pin b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:11px;font-weight:500}
 #mapsvg{position:absolute;left:0;top:0}
-#search{position:absolute;left:16px;top:52px;width:361px;height:46px;border-radius:23px;background:#fff;border:1px solid var(--line);padding:0 22px;font-size:13px;z-index:3;outline:none}
+#search{position:absolute;left:16px;top:52px;width:444.3px;height:56.6px;transform:scale(.8125);transform-origin:0 0;border-radius:29px;background:#fff;border:1.2px solid var(--line);padding:0 56px 0 27px;font-size:16px;z-index:6;outline:none}
+#s-clear{position:absolute;right:26px;top:61px;width:28px;height:28px;border-radius:50%;background:var(--block);font-size:15px;line-height:1;z-index:7;display:none}
+#sugg{position:absolute;left:16px;top:104px;width:361px;background:#fff;border:1px solid var(--line);border-radius:18px;z-index:6;padding:6px 0;display:none;box-shadow:0 10px 30px rgba(41,52,96,.12)}
+#sugg button{display:flex;justify-content:space-between;align-items:center;width:100%;padding:8px 18px;text-align:left;font-size:13px}
+#sugg button:active{background:var(--cloud)}
+#sugg span{display:block;font-size:10.5px;color:var(--grey);margin-top:2px}
+#sugg b{font-family:var(--mono);font-weight:500;font-size:11px;white-space:nowrap;margin-left:12px}
+#sugg b.g{color:var(--grey);font-size:9.5px}
+#sugg .none{padding:10px 18px;font-size:12px;color:var(--grey)}
 #search::placeholder{color:var(--grey)}
 #hood{position:absolute;left:16px;top:103px;font-size:10px;z-index:3}
 #legend{position:absolute;right:13px;top:128px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:5px 12px 7px 8px;font-size:10px;line-height:10px;z-index:3}
@@ -87,7 +95,9 @@ h2{font-size:18px;font-weight:700;line-height:22px}
 <g clip-path="url(#land)" fill="#D9EBD8"><polygon points="435.2,311.2 421.7,303.8 457.6,238.8 471.1,246.4"/><polygon points="438.2,496.0 425.3,518.0 436.7,538.0 451.1,532.0 451.1,512.0 441.2,496.0"/><polygon points="428.3,453.0 434.4,453.0 434.4,461.0 428.3,461.0"/><polygon points="629.3,326.0 639.9,360.0 647.4,402.0 627.7,400.0 621.7,356.0"/><polygon points="545.9,24.0 583.8,24.0 583.8,66.0 545.9,66.0"/><polygon points="667.2,70.0 705.1,70.0 705.1,130.0 667.2,130.0"/><polygon points="573.1,100.0 591.3,100.0 591.3,160.0 573.1,160.0"/><polygon points="166.8,650.0 219.9,650.0 219.9,700.0 166.8,700.0"/></g>
 <g id="roads" fill="none" stroke="#FFE8D0" stroke-linecap="round" stroke-linejoin="round"><polyline points="373.8,431.0 407.9,373.0 417.0,322.0 427.6,268.0 451.1,220.0 487.5,138.0 529.2,94.0" vector-effect="non-scaling-stroke"/><polyline points="398.8,378.0 478.4,234.0" vector-effect="non-scaling-stroke"/><polyline points="413.9,440.0 428.3,472.0 451.8,514.0 474.6,576.0 514.0,622.0" vector-effect="non-scaling-stroke"/><polyline points="395.7,458.0 428.3,472.0 479.1,484.0 545.9,488.0 621.7,470.0 682.3,450.0" vector-effect="non-scaling-stroke"/><polyline points="495.8,352.0 576.2,366.0 630.8,398.0 673.2,434.0" vector-effect="non-scaling-stroke"/><polyline points="488.2,340.0 561.0,330.0 652.0,312.0 773.3,316.0" vector-effect="non-scaling-stroke"/><polyline points="503.4,202.0 541.3,140.0 568.6,80.0" vector-effect="non-scaling-stroke"/><polyline points="288.1,630.0 227.4,710.0 106.1,790.0" vector-effect="non-scaling-stroke"/><polyline points="433.7,540.0 444.3,686.0" vector-effect="non-scaling-stroke"/><polyline points="420.0,459.6 470.0,461.4 508.0,455.0" vector-effect="non-scaling-stroke"/><polyline points="427.6,466.4 470.0,464.0 508.0,459.0" vector-effect="non-scaling-stroke"/><polyline points="438.8,445.0 442.0,485.0" vector-effect="non-scaling-stroke"/><polyline points="415.5,453.0 470.0,453.0 515.5,445.0" vector-effect="non-scaling-stroke"/></g>
 </g></svg>
-<input id="search" type="search" placeholder="Search a spot or neighborhood" autocomplete="off">
+<input id="search" type="text" enterkeyhint="search" placeholder="Search a spot or neighborhood" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+<button id="s-clear" aria-label="Clear search">×</button>
+<div id="sugg"></div>
 <div id="hood" class="mono">New York City</div>
 <div id="mlabels"></div>
 <div id="zoom"><button id="z-in" aria-label="Zoom in">+</button><button id="z-out" aria-label="Zoom out">−</button><button id="z-me" aria-label="Go to my location"><i></i></button></div>
@@ -177,7 +187,8 @@ h2{font-size:18px;font-weight:700;line-height:22px}
 #chips button{flex:1;height:44px;border-radius:22px;border:1px solid var(--line);font-family:var(--mono);font-weight:500;font-size:16px}
 #chips button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
 #r-box{position:relative;margin-top:8px}
-#r-text{width:100%;height:120px;border:1px solid var(--line);border-radius:18px;padding:14px 16px 30px;font-size:13px;line-height:18px;resize:none;outline:none;display:block}
+#r-box{height:120px}
+#r-text{width:444.3px;height:147.7px;transform:scale(.8125);transform-origin:0 0;border:1.2px solid var(--line);border-radius:22px;padding:17px 20px 37px;font-size:16px;line-height:22px;resize:none;outline:none;display:block}
 #r-text:focus{border-color:var(--navy)}
 #r-count{position:absolute;right:16px;bottom:12px;font-size:9.5px;color:var(--grey)}
 #r-info{background:var(--cloud);border-radius:12px;height:40px;line-height:40px;padding:0 16px;font-size:11px;color:var(--grey);margin-top:16px}
@@ -371,8 +382,8 @@ function fly(x,y,k){var a={x:view.x,y:view.y,k:view.k},t0=performance.now(),id=+
 function zoomAt(px,py,fac){var wx=view.x+(px-CX)/view.k,wy=view.y+(py-CY)/view.k;view.k=Math.min(KMAX,Math.max(KMIN,view.k*fac));view.x=wx-(px-CX)/view.k;view.y=wy-(py-CY)/view.k;renderMap()}
 (function(){var m=$('s-map'),pt={},last=null;
  function pos(e){var r=$('phone').getBoundingClientRect(),s=r.width/393;return {x:(e.clientX-r.left)/s,y:(e.clientY-r.top)/s}}
- function skip(e){return e.target.closest('button,input,#sheet,#legend')}
- m.addEventListener('pointerdown',function(e){if(skip(e))return;flyId++;pt[e.pointerId]=pos(e);last=null;try{m.setPointerCapture(e.pointerId)}catch(_){}} );
+ function skip(e){return e.target.closest('button,input,#sheet,#legend,#sugg')}
+ m.addEventListener('pointerdown',function(e){if(skip(e))return;if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();flyId++;pt[e.pointerId]=pos(e);last=null;try{m.setPointerCapture(e.pointerId)}catch(_){}} );
  m.addEventListener('pointermove',function(e){if(!pt[e.pointerId])return;var p=pos(e),ids=Object.keys(pt);
   if(ids.length===1){var o=pt[e.pointerId];view.x-=(p.x-o.x)/view.k;view.y-=(p.y-o.y)/view.k;pt[e.pointerId]=p;renderMap()}
   else if(ids.length===2){pt[e.pointerId]=p;var a=pt[ids[0]],b=pt[ids[1]],d=Math.hypot(a.x-b.x,a.y-b.y),mx=(a.x+b.x)/2,my=(a.y+b.y)/2;
@@ -383,12 +394,26 @@ function zoomAt(px,py,fac){var wx=view.x+(px-CX)/view.k,wy=view.y+(py-CY)/view.k
  $('z-in').onclick=function(){fly(view.x,view.y,Math.min(KMAX,view.k*2))};$('z-out').onclick=function(){fly(view.x,view.y,Math.max(KMIN,view.k/2))};
  $('z-me').onclick=function(){fly(HOME.x,HOME.y,HOME.k)};
 })();
-$('search').addEventListener('input',function(e){S.query=e.target.value.trim();renderMap()});
-$('search').addEventListener('keydown',function(e){if(e.key!=='Enter')return;var q=S.query.toLowerCase();if(!q)return;e.target.blur();
- var vk=Object.keys(V).filter(function(k){return V[k].name.toLowerCase().indexOf(q)>-1})[0];
- if(vk){fly(V[vk].p[0],V[vk].p[1],22);return}
- var l=LAB.filter(function(l){return l.t!=='s'&&l.n.toLowerCase().indexOf(q)>-1})[0];
- if(l)fly(l.p[0],l.p[1],l.t==='b'?2.2:14)});
+/* search: live suggestions for spots, neighborhoods and boroughs */
+function results(q){q=q.toLowerCase();var out=[];
+ Object.keys(V).forEach(function(k){var v=V[k],n=v.name.toLowerCase(),i=n.indexOf(q),j=v.sub.toLowerCase().indexOf(q);
+  if(i>-1||j>-1)out.push({rank:i===0?0:i>-1?1:3,v:k,name:v.name,sub:v.sub,tag:v.wait+' MIN'})});
+ LAB.forEach(function(l){if(l.t==='s')return;var i=l.n.toLowerCase().indexOf(q);
+  if(i>-1)out.push({rank:i===0?.5:2,l:l,name:l.n,sub:l.t==='b'?'Borough':'Neighborhood',tag:l.t==='b'?'BOROUGH':'AREA',g:1})});
+ return out.sort(function(a,b){return a.rank-b.rank}).slice(0,6)}
+function pick(r){var inp=$('search');inp.value=r.name;inp.blur();S.query='';$('sugg').style.display='none';$('s-clear').style.display='block';
+ if(r.v)fly(V[r.v].p[0],V[r.v].p[1],22);else fly(r.l.p[0],r.l.p[1],r.l.t==='b'?2.2:14);renderMap()}
+function suggest(){var inp=$('search'),q=inp.value.trim(),box=$('sugg');S.query=q;$('s-clear').style.display=inp.value?'block':'none';
+ box.textContent='';if(!q){box.style.display='none';renderMap();return}
+ var rs=results(q);rs.forEach(function(r){var b=el('button');var l=el('div',null,r.name);l.appendChild(el('span',null,r.sub));b.appendChild(l);b.appendChild(el('b',r.g?'g':'',r.tag));
+  b.onpointerdown=function(e){e.preventDefault()};b.onclick=function(){pick(r)};box.appendChild(b)});
+ if(!rs.length)box.appendChild(el('div','none','No spots or neighborhoods match “'+q+'”.'));
+ box.style.display='block';renderMap()}
+$('search').addEventListener('input',suggest);
+$('search').addEventListener('focus',function(){if(this.value.trim())suggest()});
+$('search').addEventListener('blur',function(){setTimeout(function(){$('sugg').style.display='none'},120)});
+$('search').addEventListener('keydown',function(e){if(e.key==='Escape'){this.blur();return}if(e.key!=='Enter')return;e.preventDefault();var rs=results(this.value.trim());if(this.value.trim()&&rs.length)pick(rs[0])});
+$('s-clear').onclick=function(){var i=$('search');i.value='';S.query='';suggest();i.focus()};
 
 /* ---------- venue ---------- */
 function renderVenue(){var v=V[S.venue],st=status(v.wait);
@@ -467,7 +492,7 @@ function renderProfile(){
 function fit(){var w=innerWidth,h=innerHeight,p=$('phone'),small=w<520;
  var s=Math.min(w/393,h/852)*(small?1:.94);
  p.style.transform='scale('+s+')';p.style.borderRadius=small?'0':'44px';}
-addEventListener('resize',fit);fit();renderMap();
+var lastW=innerWidth;addEventListener('resize',function(){var a=document.activeElement;if(innerWidth===lastW&&a&&/INPUT|TEXTAREA/.test(a.tagName))return;lastW=innerWidth;fit()});fit();renderMap();
 })();
 </script>
 </body>
